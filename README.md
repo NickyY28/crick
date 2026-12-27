@@ -1,22 +1,29 @@
-# Krikbuzz Live
+﻿# Krikbuzz Live
 
-This npm workspace contains a Next.js shell, an Express health endpoint and type-only shared contracts. The live match, database models, auth, chat, predictions, AI and WebSocket server are planned. Empty directories mark feature boundaries.
+Next.js and Express serve a rolling five-over match between Mumbai Waves and Delhi Kites. Each delivery has a permanent sequence number across innings and games. One backend process runs the simulator. PostgreSQL holds scores, picks and chat. Redis limits chat requests.
 
 ## Local development
 
-Use Node 20.19.4 or a compatible newer LTS with npm. Run commands from the workspace root.
+Use Node 20.19.4 or Node 22, pnpm 10.34.10 and Docker Compose. Copy each env example only on first setup.
 
 ```powershell
-npm ci
+pnpm install --frozen-lockfile
 Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env.local
-npm run dev
+# Set JWT_SECRET in backend/.env to a fresh random secret before startup.
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+docker compose up -d
+pnpm generate
+pnpm --filter @krikbuzz/backend exec prisma migrate deploy
+pnpm dev
 ```
 
-Copy the examples only on first setup. Open [the app](http://localhost:3000) or [the health endpoint](http://localhost:4000/api/health). The shell works without credentials or database services.
+Open [the match](http://localhost:3000) or [the API](http://localhost:4000/api/matches). PostgreSQL and Redis bind to loopback ports 55432 and 56379. Start only one backend per database.
 
-For local infrastructure run `docker compose up -d`. The development credentials are for local use only. Set private keys in backend/.env before implementing auth and AI. Run `npm run generate` after changing the Prisma schema.
+Fans can read scores without signing in. Sign up to chat and predict. The browser keeps a 12-hour bearer token in session storage. Sign-out removes it from this tab. Only an administrator in the database can trigger an extra delivery. Rankings accumulate across games. Set GROQ_API_KEY in backend/.env to enable external commentary, question classification and chat moderation. Without a key, the app uses delivery labels, a small set of score queries and a basic word filter.
 
 ## Checks
 
-Run `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`. See [API contracts](docs/api-contracts.md), [architecture](docs/architecture.md), [replay](docs/websocket-events.md), [scaling](docs/scaling.md) and [test plan](docs/testing.md).
+With the local server running, run `cd backend` then `node tests/integration/accounts.mjs` to test signup, login and permissions. This creates and removes a temporary user and simulates an extra ball. Return to the root for the other checks.
+
+Run pnpm lint, pnpm typecheck, pnpm test and pnpm build. With the backend running, use `node backend/tests/realtime/smoke.mjs` to check ordered replay and live updates on 50 local connections. The smoke test checks broadcast-to-receipt time on the same host and reports arrival spread. See [load checks](docs/testing.md) for k6.

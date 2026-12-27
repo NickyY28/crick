@@ -11,7 +11,7 @@
     "generate": "prisma generate"
   },
   "dependencies": {
-    "@krikbuzz/contracts": "0.1.0",
+    "@krikbuzz/contracts": "workspace:*",
     "express": "^5",
     "cors": "latest",
     "ws": "^8",
