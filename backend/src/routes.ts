@@ -1,7 +1,7 @@
 import { auth, requireUser } from './auth.js';
 import { simulate } from './simulator.js';
 import { Router } from 'express';
-import {redis} from './bus.js'
+import { redis } from './bus.js';
 import { z } from 'zod';
 import {
   db,
@@ -25,7 +25,9 @@ routes.get('/matches', (_, res) =>
 );
 const demo = Router();
 routes.use('/matches/demo', demo);
-demo.get('/recap',async(_,res)=>res.json(JSON.parse(await redis.get('krikbuzz:recap')??'null')))
+demo.get('/recap', async (_, res) =>
+  res.json(JSON.parse((await redis.get('krikbuzz:recap')) ?? 'null')),
+);
 demo.get('/scorecard', (_, res) => res.json(scorecard() ?? null));
 demo.get('/balls', async (req, res) => {
   const since = z.coerce

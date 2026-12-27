@@ -18,9 +18,11 @@ pnpm --filter @krikbuzz/backend exec prisma migrate deploy
 pnpm dev
 ```
 
-Open [the match](http://localhost:3000) or [the API](http://localhost:4000/api/matches). PostgreSQL and Redis bind to loopback ports 55432 and 56379. Start only one backend per database.
+Open [the match](http://localhost:3000) or [the API](http://localhost:4000/api/matches). PostgreSQL and Redis bind to loopback ports 55432 and 56379. All hubs for a match must share PostgreSQL, Redis and JWT_SECRET. Use a separate Redis service per environment.
 
 Fans can read scores without signing in. Sign up to chat and predict. The browser keeps a 12-hour bearer token in session storage. Sign-out removes it from this tab. Only an administrator in the database can trigger an extra delivery. Rankings accumulate across games. Set GROQ_API_KEY in backend/.env to enable external commentary, question classification and chat moderation. Without a key, the app uses delivery labels, a small set of score queries and a basic word filter.
+
+See [deployment](docs/deployment.md), [architecture](docs/architecture.md) and [testing](docs/testing.md).
 
 ## Checks
 

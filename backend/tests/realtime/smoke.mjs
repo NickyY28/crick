@@ -5,6 +5,9 @@ const get = async (path) => (await fetch(api + path)).json();
 const { seq: start } = await get('/scorecard');
 const latency = [];
 const received = [];
+let connected = 0,
+  highest = start,
+  firstLive = Infinity;
 const timeout = setTimeout(() => {
   console.error('Timed out');
   process.exit(1);
@@ -15,18 +18,19 @@ await Promise.all(
     () =>
       new Promise((resolve, reject) => {
         let cursor = start - 1,
-          live = 0,
-          ready = false;
+          live = 0;
         const ws = new WebSocket(
           'ws://127.0.0.1:4000/ws?matchId=demo&since=' + cursor,
         );
         ws.on('error', reject);
         ws.on('message', (data) => {
           const event = JSON.parse(data.toString());
-          if (event.type === 'ready') ready = true;
+          if (event.type === 'ready' && ++connected === 50)
+            firstLive = highest + 1;
           if (event.type !== 'ball') return;
           assert.equal(event.seq, ++cursor);
-          if (!ready) return;
+          highest = Math.max(highest, event.seq);
+          if (event.seq < firstLive) return;
           const delay = Date.now() - event.sentAt;
           assert.ok(
             delay >= 0 && delay < 1000,

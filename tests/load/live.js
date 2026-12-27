@@ -1,5 +1,9 @@
 ﻿import ws from 'k6/ws';
 import { check } from 'k6';
+import { Trend } from 'k6/metrics';
+const target = __ENV.WS_URL || 'ws://host.docker.internal:4000/ws';
+const timed = __ENV.SYNC_CLOCK === '1';
+const delay = new Trend('broadcast_ms', true);
 // Latency is measured by the same-host Node smoke test to avoid Docker clock drift.
 export const options = {
   scenarios: {
@@ -11,6 +15,7 @@ export const options = {
     },
   },
   thresholds: {
+    ...(timed ? { broadcast_ms: ['max<1000', 'min>=0'] } : {}),
     checks: ['rate==1'],
     iterations: ['count==50'],
   },
@@ -20,7 +25,7 @@ export default function () {
     live = 0,
     ready = false;
   const response = ws.connect(
-    'ws://host.docker.internal:4000/ws?matchId=demo&since=recent',
+    target + '?matchId=demo&since=recent',
     {},
     (socket) => {
       socket.on('message', (raw) => {
@@ -33,6 +38,7 @@ export default function () {
         check(e, { 'ordered delivery': (b) => !last || b.seq === last + 1 });
         last = e.seq;
         if (!ready) return;
+        if (timed) delay.add(Date.now() - e.sentAt);
         check(e, {
           'matching totals': (b) => {
             const c = b.card.innings[b.innings - 1];

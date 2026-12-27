@@ -1,10 +1,11 @@
-import {claimTick} from './bus.js'
+import { claimTick } from './bus.js';
 import { createServer } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { app } from './app.js';
 import { env } from './config/env.js';
 import {
-  connectHub,reconcile,
+  connectHub,
+  reconcile,
   scorecard,
   history,
   subscribe,
@@ -56,14 +57,18 @@ hub.on('connection', (ws, req) => {
     })
     .catch(() => ws.close(1011));
 });
-await connectHub()
-server.listen(env.PORT,()=>console.log('API listening on',env.PORT))
-let busy=false
-async function schedule(){
- if(busy)return
- busy=true
- try{if(await claimTick())await simulate()}finally{busy=false}
+await connectHub();
+server.listen(env.PORT, () => console.log('API listening on', env.PORT));
+let busy = false;
+async function schedule() {
+  if (busy) return;
+  busy = true;
+  try {
+    if (await claimTick()) await simulate();
+  } finally {
+    busy = false;
+  }
 }
-void schedule().catch(console.error)
-setInterval(()=>void schedule().catch(console.error),150)
-setInterval(()=>void reconcile().catch(console.error),5000)
+void schedule().catch(console.error);
+setInterval(() => void schedule().catch(console.error), 150);
+setInterval(() => void reconcile().catch(console.error), 5000);

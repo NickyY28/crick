@@ -1,5 +1,7 @@
-# WebSocket plan
+﻿# WebSocket protocol
 
-Connect to /ws?matchId=demo&since=120. Each ball has top-level {"type":"ball","seq":121} with an increasing integer sequence.
+Connect to /ws?matchId=demo&since=recent for up to 30 recent deliveries. Reconnect with since set to the last contiguous integer sequence. A cursor of zero requests full history. An invalid cursor closes the socket with 1008.
 
-Register the socket in buffering mode before reading the committed high-water mark. Replay all subsequent deliveries through that mark in ascending order. Drain buffered events, discard duplicates and recover gaps from PostgreSQL before switching to live mode. Reconnect with jitter and the last contiguous sequence. Commentary, chat and leaderboard events never advance this cursor.
+The server buffers events while reading history, sends subsequent balls in ascending sequence order, drops duplicates and drains the queue. The ready event contains the scorecard and next prediction window. The browser retries after 1.2 seconds.
+
+Only ball advances the cursor. Live ball messages include sentAt in Unix milliseconds, the scorecard and the next prediction window. The commentary event updates an existing sequence. Other events are chat, ranking and recap. GET /api/matches/demo/recap returns the last completed innings summary with three highlights, or null.

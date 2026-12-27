@@ -336,17 +336,87 @@ dialog button[type='button'] {
   }
 }
 
-.crease{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 24px}
-.crease div+div{border-left:1px solid #dfe6dd;padding-left:20px}
-.crease small{display:block;margin-bottom:5px}
-.profile{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.recap{background:linear-gradient(145deg,#effcdd,#fff);border-color:#cee5b9}
-.recap li,.rank{display:flex;align-items:center;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid #dee9d7}
-.recap b{font:600 12px monospace;color:#24715a}
-.rank b{margin-left:auto;color:#084530;white-space:nowrap}
-.prompts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.prompts button{background:#f1f7ee;padding:7px 10px;font-size:13px}
-button:focus-visible,input:focus-visible{outline:3px solid #00715d;outline-offset:2px}
-button[disabled][aria-pressed=false]{opacity:.6}
-.columns>div{min-width:0}
-@media(max-width:650px){.profile{display:none}.crease{padding:14px 10px;font-size:12px;gap:6px}.crease strong{display:block}.crease small{font-size:9px;letter-spacing:0}.crease div+div{padding-left:7px}}
+.crease {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 18px 24px;
+}
+.crease div + div {
+  border-left: 1px solid #dfe6dd;
+  padding-left: 20px;
+}
+.crease small {
+  display: block;
+  margin-bottom: 5px;
+}
+.profile {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recap {
+  background: linear-gradient(145deg, #effcdd, #fff);
+  border-color: #cee5b9;
+}
+.recap li,
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 9px 0;
+  border-top: 1px solid #dee9d7;
+}
+.recap b {
+  font: 600 12px monospace;
+  color: #24715a;
+}
+.rank b {
+  margin-left: auto;
+  color: #084530;
+  white-space: nowrap;
+}
+.prompts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.prompts button {
+  background: #f1f7ee;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #00715d;
+  outline-offset: 2px;
+}
+button[disabled][aria-pressed='false'] {
+  opacity: 0.6;
+}
+.columns > div {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .profile {
+    display: none;
+  }
+  .crease {
+    padding: 14px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .crease strong {
+    display: block;
+  }
+  .crease small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .crease div + div {
+    padding-left: 7px;
+  }
+}

@@ -1,4 +1,4 @@
-import type {Recap} from '@krikbuzz/contracts/recap'
+import type { Recap } from '@krikbuzz/contracts/recap';
 import type { Scorecard } from '@krikbuzz/contracts/scorecard';
 import { useEffect, useState } from 'react';
 import type { Ball } from '@krikbuzz/contracts/balls';
@@ -27,7 +27,7 @@ export async function post(path: string, body: object) {
   return response.json();
 }
 export function useLiveMatch() {
-  const [recap,setRecap]=useState<Recap>()
+  const [recap, setRecap] = useState<Recap>();
   const [card, setCard] = useState<Scorecard>();
   const [balls, setBalls] = useState<Ball[]>([]);
   const [rows, setRows] = useState<Ranking[]>([]);
@@ -57,15 +57,19 @@ export function useLiveMatch() {
       ws.onmessage = (e) => {
         if (stopped) return;
         const event = JSON.parse(e.data);
-        function updateRecap(value:Recap|null){
- if(value)setRecap(old=>old&&old.seq>=value.seq?old:value)
- }
- if(event.type==='recap')updateRecap(event.recap)
- if (event.card) setCard(event.card);
+        function updateRecap(value: Recap | null) {
+          if (value)
+            setRecap((old) => (old && old.seq >= value.seq ? old : value));
+        }
+        if (event.type === 'recap') updateRecap(event.recap);
+        if (event.card) setCard(event.card);
         if (event.next) setNext(event.next);
         if (event.type === 'ready') {
           setOnline(true);
- fetch(api+'/recap').then(r=>r.json()).then(updateRecap).catch(console.error)
+          fetch(api + '/recap')
+            .then((r) => r.json())
+            .then(updateRecap)
+            .catch(console.error);
           fetch(api + '/chat')
             .then((r) => r.json())
             .then((v) => merge(v.messages))
@@ -114,5 +118,5 @@ export function useLiveMatch() {
       socket.close();
     };
   }, []);
-  return {recap, card, balls, rows, messages, next, online };
+  return { recap, card, balls, rows, messages, next, online };
 }

@@ -6,13 +6,13 @@ import { Radio, Send, MessagesSquare, Trophy, Sparkles } from 'lucide-react';
 import { post, useLiveMatch } from './useLiveMatch';
 const teams = ['Mumbai Waves', 'Delhi Kites'];
 export default function MatchCentre() {
-  const { recap,card, balls, rows, messages, next, online } = useLiveMatch();
+  const { recap, card, balls, rows, messages, next, online } = useLiveMatch();
   const [user, setUser] = useState<User>();
   const b = balls[0];
- const innings=card?.innings.at(-1)
- const striker=innings?.batters[innings.striker]
- const partner=innings?.batters[innings.partner]
- const bowler=innings?.bowlers.at(-1)
+  const innings = card?.innings.at(-1);
+  const striker = innings?.batters[innings.striker];
+  const partner = innings?.batters[innings.partner];
+  const bowler = innings?.bowlers.at(-1);
   const [tab, setTab] = useState('Chat');
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
@@ -47,7 +47,8 @@ export default function MatchCentre() {
           <Radio size={27} /> krikbuzz
         </strong>
         <span className="badge">{online ? '● LIVE' : '○ CONNECTING'}</span>
-        {user&&<span className="profile">{user.name}</span>}<Account user={user} onChange={setUser} />
+        {user && <span className="profile">{user.name}</span>}
+        <Account user={user} onChange={setUser} />
       </header>
       <div className="intro">
         <h1>Match centre</h1>
@@ -111,13 +112,31 @@ export default function MatchCentre() {
           <h2>Connecting to match…</h2>
         )}
       </section>
-      {innings&&!innings.ended&&striker&&partner&&bowler&&<section className="crease">
- <div><small>ON STRIKE</small><strong>{striker.name} * </strong>{striker.runs} ({striker.balls})</div>
- <div><small>NON-STRIKER</small><strong>{partner.name} </strong>{partner.runs} ({partner.balls})</div>
- <div><small>LAST BOWLER</small><strong>{bowler.name} </strong>{bowler.wickets}/{bowler.runs}</div>
- </section>}
- {!online&&<p role="status">Connecting to the live feed. Missed balls will load automatically.</p>}
- <div className="columns">
+      {innings && !innings.ended && striker && partner && bowler && (
+        <section className="crease">
+          <div>
+            <small>ON STRIKE</small>
+            <strong>{striker.name} * </strong>
+            {striker.runs} ({striker.balls})
+          </div>
+          <div>
+            <small>NON-STRIKER</small>
+            <strong>{partner.name} </strong>
+            {partner.runs} ({partner.balls})
+          </div>
+          <div>
+            <small>LAST BOWLER</small>
+            <strong>{bowler.name} </strong>
+            {bowler.wickets}/{bowler.runs}
+          </div>
+        </section>
+      )}
+      {!online && (
+        <p role="status">
+          Connecting to the live feed. Missed balls will load automatically.
+        </p>
+      )}
+      <div className="columns">
         <div>
           <section>
             <small>
@@ -145,14 +164,26 @@ export default function MatchCentre() {
             </p>
           </section>
           {error && <p role="alert">{error}</p>}
-          {recap&&<section className="recap">
- <small>{recap.ai?'AI RECAP':'RECAP'} / GAME {recap.game} / INNINGS {recap.innings}</small>
- <h3>{teams[recap.innings-1]} highlights</h3>
- <p>{recap.summary}</p>
- <ol>{recap.highlights.map((line,i)=><li key={line}><b>0{i+1}</b>{line}</li>)}</ol>
- </section>}
- <section>
- <nav aria-label="Fan zone">
+          {recap && (
+            <section className="recap">
+              <small>
+                {recap.ai ? 'AI RECAP' : 'RECAP'} / GAME {recap.game} / INNINGS{' '}
+                {recap.innings}
+              </small>
+              <h3>{teams[recap.innings - 1]} highlights</h3>
+              <p>{recap.summary}</p>
+              <ol>
+                {recap.highlights.map((line, i) => (
+                  <li key={line}>
+                    <b>0{i + 1}</b>
+                    {line}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          <section>
+            <nav aria-label="Fan zone">
               {['Chat', 'Rankings', 'Ask'].map((t, i) => (
                 <button
                   key={t}
@@ -206,12 +237,25 @@ export default function MatchCentre() {
                   </div>
                 ) : (
                   <p aria-live="polite">
-                    {answer||'Ask about this innings, the target or the last delivery.'}
+                    {answer ||
+                      'Ask about this innings, the target or the last delivery.'}
                   </p>
                 )}
-                {tab==='Ask'&&<div className="prompts">{['Top scorer?','Run rate?','Target?'].map(q=><button key={q} disabled={busy||!online} onClick={()=>submit('ask',{question:q})}>{q}</button>)}</div>}
- <form
- key={tab}
+                {tab === 'Ask' && (
+                  <div className="prompts">
+                    {['Top scorer?', 'Run rate?', 'Target?'].map((q) => (
+                      <button
+                        key={q}
+                        disabled={busy || !online}
+                        onClick={() => submit('ask', { question: q })}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <form
+                  key={tab}
                   onSubmit={async (e) => {
                     e.preventDefault();
                     const form = e.currentTarget;
